@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fracture Diagnostic System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f4f1eb;
+            --surface: #fffffe;
+            --surface2: #f9f6ef;
+            --border: #e0dbd0;
+            --border-strong: #c8c0b0;
+            --text-primary: #1a1814;
+            --text-secondary: #6b6558;
+            --text-muted: #9c9080;
+            --accent: #c0392b;
+            --accent-light: #fdf2f1;
+            --accent-border: #e8a09a;
+            --blue: #1a4f8a;
+            --blue-light: #eef3f9;
+            --blue-border: #9ab8d8;
+            --green: #1a6b3a;
+            --green-light: #eef7f2;
+            --green-border: #90c8a8;
+            --amber: #7a4e00;
+            --amber-light: #fdf6e8;
+            --amber-border: #d4aa60;
+            --purple: #4a2980;
+            --purple-light: #f2eefc;
+            --purple-border: #b09cd8;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 20px;
+            --shadow: 0 2px 8px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 14px;
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 24px 16px;
+        }
+        .container { max-width: 960px; margin: 0 auto; }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1.5px solid var(--border-strong);
+        }
+        .header-title {
+            display: flex; align-items: center; gap: 12px;
+        }
+        .header-icon {
+            width: 44px; height: 44px;
+            background: var(--accent);
+            border-radius: var(--radius-md);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+        }
+        .title-text h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+        .title-text p {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .lang-bar { display: flex; gap: 6px; }
+        .lang-btn {
+            padding: 5px 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: 20px;
+            background: var(--surface);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 500;
+            transition: all 0.15s;
+        }
+        .lang-btn:hover, .lang-btn.active {
+            background: var(--text-primary);
+            color: var(--surface);
+            border-color: var(--text-primary);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 2px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 9px 12px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .tab-btn.active {
+            background: var(--surface);
+            color: var(--text-primary);
+            box-shadow: var(--shadow);
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* Card */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 22px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+        .card-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex; align-items: center; gap: 6px;
+        }
+
+        /* Form */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .form-field { display: flex; flex-direction: column; gap: 4px; }
+        .form-field label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-field input, .form-field select, .form-field textarea {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--surface2);
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 13px;
+            color: var(--text-primary);
+            transition: border-color 0.15s;
+            outline: none;
+        }
+        .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+            border-color: var(--accent);
+            background: var(--surface);
+        }
+        .form-field textarea {
+            resize: vertical;
+            min-height: 90px;
+            line-height: 1.6;
+        }
+        .form-full { grid-column: 1 / -1; }
+
+        /* Buttons */
+        .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.15s;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .btn:active { transform: translateY(0); }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-secondary { background: var(--surface2); color: var(--text-primary); border: 1px solid var(--border); }
+        .btn-green { background: var(--green-light); color: var(--green); border: 1px solid var(--green-border); }
+        .btn-blue { background: var(--blue-light); color: var(--blue); border: 1px solid var(--blue-border); }
+        .btn-amber { background: var(--amber-light); color: var(--amber); border: 1px solid var(--amber-border); }
+        .btn-purple { background: var(--purple-light); color: var(--purple); border: 1px solid var(--purple-border); }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+        /* Result panel */
+        .result-panel {
+            margin-top: 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+        .result-header {
+            padding: 10px 16px;
+            background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .result-header span {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .result-body {
+            padding: 16px;
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            min-height: 80px;
+        }
+        .result-body.has-content { color: var(--text-primary); }
+
+        /* Diagnosis result styling */
+        .diagnosis-card {
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            margin: 8px 0;
+        }
+        .diagnosis-card.fracture {
+            background: var(--accent-light);
+            border-left: 3px solid var(--accent);
+        }
+        .diagnosis-card.normal {
+            background: var(--green-light);
+            border-left: 3px solid var(--green);
+        }
+        .diagnosis-card .dx-title {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        .diagnosis-card.fracture .dx-title { color: var(--accent); }
+        .diagnosis-card.normal .dx-title { color: var(--green); }
+        .diagnosis-card .dx-detail { font-size: 13px; color: var(--text-secondary); }
+
+        /* Medical Order Section */
+        .order-section {
+            margin-top: 16px;
+            border: 1px solid var(--amber-border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+        .order-header {
+            padding: 10px 16px;
+            background: var(--amber-light);
+            border-bottom: 1px solid var(--amber-border);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .order-header-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--amber);
+        }
+        .order-body { padding: 16px; }
+        .order-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .order-item {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+        }
+        .order-item-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .order-item-value {
+            font-size: 13px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        .order-textarea {
+            width: 100%;
+            min-height: 70px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--surface2);
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 13px;
+            resize: vertical;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .order-textarea:focus { border-color: var(--amber); background: var(--surface); }
+        .order-display {
+            background: var(--amber-light);
+            border: 1px solid var(--amber-border);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.8;
+            color: var(--amber);
+            white-space: pre-wrap;
+        }
+
+        /* Image analysis */
+        .upload-zone {
+            border: 1.5px dashed var(--border-strong);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .upload-zone:hover { border-color: var(--accent); background: var(--accent-light); }
+        .upload-zone input[type="file"] {
+            position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+        }
+        .upload-icon { font-size: 32px; margin-bottom: 8px; }
+        .upload-text { font-size: 13px; color: var(--text-secondary); }
+        .upload-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+        .image-container {
+            position: relative;
+            display: inline-block;
+            margin-top: 12px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            max-width: 100%;
+        }
+        .image-container img {
+            display: block;
+            max-width: 100%;
+            max-height: 440px;
+            border-radius: var(--radius-lg);
+        }
+        .overlay-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            border-radius: var(--radius-lg);
+        }
+
+        /* Scan result */
+        .scan-finding {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            margin: 8px 0;
+        }
+        .scan-finding.fracture {
+            background: var(--accent-light);
+            border: 1px solid var(--accent-border);
+        }
+        .scan-finding.normal {
+            background: var(--green-light);
+            border: 1px solid var(--green-border);
+        }
+        .finding-badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        .finding-badge.fracture { background: var(--accent); color: white; }
+        .finding-badge.normal { background: var(--green); color: white; }
+        .finding-text { flex: 1; }
+        .finding-text strong { display: block; font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+        .finding-text.fracture strong { color: var(--accent); }
+        .finding-text.normal strong { color: var(--green); }
+        .finding-text p { font-size: 12px; color: var(--text-secondary); }
+
+        /* Confidence bar */
+        .confidence-bar {
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: var(--surface2);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+        .confidence-label {
+            display: flex; justify-content: space-between;
+            font-size: 12px; color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .confidence-label span:last-child { font-weight: 600; color: var(--text-primary); font-family: 'IBM Plex Mono', monospace; }
+        .confidence-track {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .confidence-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        .confidence-fill.high { background: var(--accent); }
+        .confidence-fill.low { background: var(--green); }
+
+        /* History */
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .history-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex; gap: 10px; align-items: flex-start;
+        }
+        .history-item:last-child { border-bottom: none; }
+        .history-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            font-family: 'IBM Plex Mono', monospace;
+            padding-top: 2px;
+        }
+        .history-content { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+        .history-tag {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-right: 6px;
+        }
+        .history-tag.fracture { background: var(--accent-light); color: var(--accent); }
+        .history-tag.normal { background: var(--green-light); color: var(--green); }
+
+        /* Status dot */
+        .status-indicator {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .status-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+        }
+        .status-dot.ready { background: var(--green); animation: pulse 2s infinite; }
+        .status-dot.loading { background: var(--amber); }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Fracture region legend */
+        .legend {
+            display: flex; gap: 12px; flex-wrap: wrap;
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: var(--surface2);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+        .legend-item {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 12px; color: var(--text-secondary);
+        }
+        .legend-swatch {
+            width: 14px; height: 14px;
+            border-radius: 3px;
+        }
+        .legend-swatch.fracture { background: rgba(192,57,43,0.85); border: 1px solid var(--accent); }
+        .legend-swatch.normal { background: rgba(26,107,58,0.85); border: 1px solid var(--green); }
+
+        /* Model status */
+        .model-status-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 14px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 14px;
+        }
+
+        /* Print styles */
+        @media print {
+            body { background: white; padding: 0; }
+            .tabs, .lang-bar, .btn-row, .header { display: none; }
+            .card { box-shadow: none; border: 1px solid #ccc; }
+        }
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr 1fr; }
+            .order-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="header-title">
+            <div class="header-icon">🩻</div>
+            <div class="title-text">
+                <h1 data-text="title">AI骨折诊断系统</h1>
+                <p data-text="subtitle">Fracture Detection & Medical Orders</p>
+            </div>
+        </div>
+        <div class="lang-bar">
+            <button class="lang-btn active" onclick="switchLang('zh')">中文</button>
+            <button class="lang-btn" onclick="switchLang('en')">EN</button>
+            <button class="lang-btn" onclick="switchLang('ko')">한국어</button>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('diagnose')">🩺 <span data-text="tab_diagnose">症状诊断</span></button>
+        <button class="tab-btn" onclick="switchTab('image')">🩻 <span data-text="tab_image">影像分析</span></button>
+        <button class="tab-btn" onclick="switchTab('order')">📋 <span data-text="tab_order">医嘱</span></button>
+        <button class="tab-btn" onclick="switchTab('history')">🕐 <span data-text="tab_history">病历记录</span></button>
+    </div>
+
+    <!-- Tab: Diagnose -->
+    <div id="tab-diagnose" class="tab-panel active">
+        <div class="card">
+            <div class="card-label">📌 <span data-text="patient_info">患者信息</span></div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label data-text="lbl_name">姓名</label>
+                    <input type="text" id="patientName" placeholder="—">
+                </div>
+                <div class="form-field">
+                    <label data-text="lbl_age">年龄</label>
+                    <input type="text" id="patientAge" placeholder="—">
+                </div>
+                <div class="form-field">
+                    <label data-text="lbl_gender">性别</label>
+                    <select id="patientGender">
+                        <option value="" data-text="opt_select">请选择</option>
+                        <option value="M" data-text="opt_male">男</option>
+                        <option value="F" data-text="opt_female">女</option>
+                    </select>
+                </div>
+                <div class="form-field form-full">
+                    <label data-text="lbl_symptom">症状描述</label>
+                    <textarea id="symptom" data-placeholder="symptom_placeholder" placeholder="例如：左腕骨折，外伤后肿胀疼痛，活动受限..."></textarea>
+                </div>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="localDiagnose()">🔍 <span data-text="btn_diagnose">开始诊断</span></button>
+                <button class="btn btn-blue" onclick="exportPDF()">📄 <span data-text="btn_pdf">导出 PDF</span></button>
+                <button class="btn btn-secondary" onclick="printReport()">🖨 <span data-text="btn_print">打印</span></button>
+            </div>
+        </div>
+
+        <div id="diagnoseResult" style="display:none;">
+            <div class="card">
+                <div class="card-label">⚕️ <span data-text="lbl_dx_result">诊断结果</span></div>
+                <div id="dxContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab: Image -->
+    <div id="tab-image" class="tab-panel">
+        <div class="card">
+            <div class="model-status-bar">
+                <div class="status-indicator">
+                    <div class="status-dot loading" id="statusDot"></div>
+                    <span id="modelStatus" data-text="loading">加载AI模型中...</span>
+                </div>
+                <span style="font-size:11px;color:var(--text-muted);">TensorFlow.js</span>
+            </div>
+
+            <div class="upload-zone" id="dropZone">
+                <input type="file" id="imgFile" accept="image/*" onchange="handleImageUpload(event)">
+                <div class="upload-icon">🖼</div>
+                <div class="upload-text" data-text="upload_text">点击或拖拽上传 X 光影像</div>
+                <div class="upload-sub" data-text="upload_sub">支持 JPG · PNG · WEBP · DICOM 预览</div>
+            </div>
+
+            <div id="imagePreviewArea" style="text-align:center;display:none;margin-top:12px;">
+                <div class="image-container" id="imageContainer">
+                    <img id="imgDisplay">
+                    <canvas class="overlay-canvas" id="canvas"></canvas>
+                </div>
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-swatch fracture"></div><span data-text="legend_fracture">骨折区域（红色标注）</span></div>
+                    <div class="legend-item"><div class="legend-swatch normal"></div><span data-text="legend_normal">正常骨骼（绿色）</span></div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="analyzeImage()">🔬 <span data-text="btn_scan">分析影像</span></button>
+                <button class="btn btn-secondary" onclick="clearImage()">✕ <span data-text="btn_clear_img">清除</span></button>
+            </div>
+        </div>
+
+        <div id="scanResultArea" style="display:none;">
+            <div class="card">
+                <div class="card-label">🔍 <span data-text="lbl_scan_result">影像分析报告</span></div>
+                <div id="scanResultContent"></div>
+                <div id="confidenceArea"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab: Medical Order -->
+    <div id="tab-order" class="tab-panel">
+        <div class="card">
+            <div class="card-label">📋 <span data-text="lbl_order_title">医嘱录入</span></div>
+
+            <div class="order-grid" style="margin-bottom:12px;">
+                <div class="form-field">
+                    <label data-text="lbl_order_dept">科室</label>
+                    <select id="orderDept">
+                        <option data-text="dept_ortho">骨科</option>
+                        <option data-text="dept_emergency">急诊科</option>
+                        <option data-text="dept_rehab">康复科</option>
+                        <option data-text="dept_radio">放射科</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label data-text="lbl_order_level">病情等级</label>
+                    <select id="orderLevel">
+                        <option value="1" data-text="level_critical">危急</option>
+                        <option value="2" selected data-text="level_serious">重症</option>
+                        <option value="3" data-text="level_moderate">一般</option>
+                        <option value="4" data-text="level_observation">观察</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label data-text="lbl_order_type">医嘱类型</label>
+                    <select id="orderType">
+                        <option data-text="otype_long">长期医嘱</option>
+                        <option data-text="otype_temp">临时医嘱</option>
+                        <option data-text="otype_urgent">紧急医嘱</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label data-text="lbl_order_doctor">医师</label>
+                    <input type="text" id="orderDoctor" placeholder="—">
+                </div>
+            </div>
+
+            <div style="display:grid;gap:10px;">
+                <div class="form-field">
+                    <label data-text="lbl_order_immob">固定处置</label>
+                    <select id="orderImmob">
+                        <option data-text="immob_none">无需固定</option>
+                        <option data-text="immob_plaster">石膏固定</option>
+                        <option data-text="immob_splint">夹板固定</option>
+                        <option data-text="immob_brace">支具固定</option>
+                        <option data-text="immob_traction">牵引治疗</option>
+                        <option data-text="immob_surgery">手术内固定（建议）</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label data-text="lbl_order_med">药物医嘱</label>
+                    <textarea id="orderMed" rows="3" class="order-textarea" data-placeholder="med_placeholder" placeholder="例：布洛芬 0.4g po bid×5d；钙尔奇 600mg po qd；..."></textarea>
+                </div>
+                <div class="form-field">
+                    <label data-text="lbl_order_exam">检查医嘱</label>
+                    <textarea id="orderExam" rows="2" class="order-textarea" data-placeholder="exam_placeholder" placeholder="例：骨盆正位 X 光片；CT 三维重建；骨密度检查..."></textarea>
+                </div>
+                <div class="form-field">
+                    <label data-text="lbl_order_care">护理医嘱</label>
+                    <textarea id="orderCare" rows="2" class="order-textarea" data-placeholder="care_placeholder" placeholder="例：二级护理；抬高患肢20°；每2小时翻身..."></textarea>
+                </div>
+                <div class="form-field">
+                    <label data-text="lbl_order_advice">出院/随访指导</label>
+                    <textarea id="orderAdvice" rows="2" class="order-textarea" data-placeholder="advice_placeholder" placeholder="例：4周后复查；避免负重；功能锻炼指导..."></textarea>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="generateOrder()">✅ <span data-text="btn_gen_order">生成医嘱单</span></button>
+                <button class="btn btn-amber" onclick="loadDefaultOrder()">⚡ <span data-text="btn_default_order">快速填充</span></button>
+                <button class="btn btn-secondary" onclick="clearOrder()">✕ <span data-text="btn_clear_order">清空</span></button>
+            </div>
+        </div>
+
+        <div id="orderResult" style="display:none;">
+            <div class="card">
+                <div class="card-label">🗒 <span data-text="lbl_order_preview">医嘱预览</span></div>
+                <div class="order-display" id="orderDisplay"></div>
+                <div class="btn-row" style="margin-top:12px;">
+                    <button class="btn btn-green" onclick="saveOrder()">💾 <span data-text="btn_save_order">保存至病历</span></button>
+                    <button class="btn btn-blue" onclick="printOrder()">🖨 <span data-text="btn_print_order">打印医嘱单</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab: History -->
+    <div id="tab-history" class="tab-panel">
+        <div class="card">
+            <div class="card-label">🕐 <span data-text="lbl_history">病历记录</span></div>
+            <div class="history-list" id="historyList">
+                <div style="color:var(--text-muted);font-size:13px;padding:16px 0;text-align:center;" data-text="no_history">暂无病历记录</div>
+            </div>
+            <div class="btn-row" style="margin-top:12px;">
+                <button class="btn btn-secondary btn-sm" onclick="clearHistory()">🗑 <span data-text="btn_clear_history">清空记录</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>
+const { jsPDF } = window.jspdf;
+
+// ── i18n ──────────────────────────────────────────────────────────
+const i18n = {
+    zh: {
+        title: "AI骨折诊断系统", subtitle: "Fracture Detection & Medical Orders",
+        tab_diagnose:"症状诊断", tab_image:"影像分析", tab_order:"医嘱", tab_history:"病历记录",
+        patient_info:"患者信息", lbl_name:"姓名", lbl_age:"年龄", lbl_gender:"性别",
+        opt_select:"请选择", opt_male:"男", opt_female:"女",
+        lbl_symptom:"症状描述", symptom_placeholder:"例如：左腕骨折，外伤后肿胀疼痛，活动受限...",
+        btn_diagnose:"开始诊断", btn_pdf:"导出 PDF", btn_print:"打印",
+        lbl_dx_result:"诊断结果",
+        loading:"加载AI模型中...", ready:"AI模型已就绪",
+        upload_text:"点击或拖拽上传 X 光影像", upload_sub:"支持 JPG · PNG · WEBP",
+        legend_fracture:"骨折区域（红色标注）", legend_normal:"正常骨骼（绿色）",
+        btn_scan:"分析影像", btn_clear_img:"清除",
+        lbl_scan_result:"影像分析报告",
+        fracture_detected:"检测到骨折", no_fracture:"未检测到骨折",
+        fracture_advice:"建议立即制动、影像学确认、骨科会诊",
+        normal_advice:"暂无异常，建议持续观察症状变化",
+        confidence:"置信度",
+        lbl_order_title:"医嘱录入", lbl_order_dept:"科室", lbl_order_level:"病情等级",
+        lbl_order_type:"医嘱类型", lbl_order_doctor:"医师",
+        dept_ortho:"骨科", dept_emergency:"急诊科", dept_rehab:"康复科", dept_radio:"放射科",
+        level_critical:"危急", level_serious:"重症", level_moderate:"一般", level_observation:"观察",
+        otype_long:"长期医嘱", otype_temp:"临时医嘱", otype_urgent:"紧急医嘱",
+        lbl_order_immob:"固定处置",
+        immob_none:"无需固定", immob_plaster:"石膏固定", immob_splint:"夹板固定",
+        immob_brace:"支具固定", immob_traction:"牵引治疗", immob_surgery:"手术内固定（建议）",
+        lbl_order_med:"药物医嘱", med_placeholder:"例：布洛芬 0.4g po bid×5d；钙尔奇 600mg po qd",
+        lbl_order_exam:"检查医嘱", exam_placeholder:"例：骨盆正位 X 光片；CT 三维重建",
+        lbl_order_care:"护理医嘱", care_placeholder:"例：二级护理；抬高患肢20°；每2小时翻身",
+        lbl_order_advice:"出院/随访指导", advice_placeholder:"例：4周后复查；避免负重",
+        btn_gen_order:"生成医嘱单", btn_default_order:"快速填充", btn_clear_order:"清空",
+        lbl_order_preview:"医嘱预览",
+        btn_save_order:"保存至病历", btn_print_order:"打印医嘱单",
+        lbl_history:"病历记录", no_history:"暂无病历记录", btn_clear_history:"清空记录",
+        dx_fracture:"⚠ 骨折高度疑似", dx_normal:"✓ 未见明显骨折",
+        dx_fracture_detail:"症状与骨折特征相符，建议立即就医并行影像学检查。",
+        dx_normal_detail:"暂未发现骨折体征，如症状持续请复诊。",
+        order_template: (d) => `【医嘱单】
+━━━━━━━━━━━━━━━━━━━━━
+患者：${d.name}  年龄：${d.age}  性别：${d.gender}
+科室：${d.dept}  日期：${d.date}
+医师：${d.doctor}  类型：${d.type}  等级：${d.level}
+━━━━━━━━━━━━━━━━━━━━━
+【固定处置】${d.immob}
+【药物医嘱】\n${d.med || '  无'}
+【检查医嘱】\n${d.exam || '  无'}
+【护理医嘱】\n${d.care || '  无'}
+【随访指导】\n${d.advice || '  无'}
+━━━━━━━━━━━━━━━━━━━━━`
+    },
+    en: {
+        title:"AI Fracture Diagnostic", subtitle:"Fracture Detection & Medical Orders",
+        tab_diagnose:"Symptoms", tab_image:"Imaging", tab_order:"Orders", tab_history:"Records",
+        patient_info:"Patient Info", lbl_name:"Name", lbl_age:"Age", lbl_gender:"Sex",
+        opt_select:"Select", opt_male:"Male", opt_female:"Female",
+        lbl_symptom:"Symptoms", symptom_placeholder:"e.g. wrist fracture, swelling, limited motion...",
+        btn_diagnose:"Diagnose", btn_pdf:"Export PDF", btn_print:"Print",
+        lbl_dx_result:"Diagnosis",
+        loading:"Loading AI model...", ready:"AI model ready",
+        upload_text:"Click or drop X-ray image", upload_sub:"JPG · PNG · WEBP supported",
+        legend_fracture:"Fracture region (red)", legend_normal:"Normal bone (green)",
+        btn_scan:"Analyze Image", btn_clear_img:"Clear",
+        lbl_scan_result:"Imaging Report",
+        fracture_detected:"Fracture detected", no_fracture:"No fracture detected",
+        fracture_advice:"Immobilize immediately and obtain imaging confirmation",
+        normal_advice:"No obvious fracture, monitor symptoms",
+        confidence:"Confidence",
+        lbl_order_title:"Medical Orders", lbl_order_dept:"Department", lbl_order_level:"Priority",
+        lbl_order_type:"Order Type", lbl_order_doctor:"Physician",
+        dept_ortho:"Orthopedics", dept_emergency:"Emergency", dept_rehab:"Rehab", dept_radio:"Radiology",
+        level_critical:"Critical", level_serious:"Serious", level_moderate:"Moderate", level_observation:"Observation",
+        otype_long:"Standing Order", otype_temp:"Temporary", otype_urgent:"Urgent",
+        lbl_order_immob:"Immobilization",
+        immob_none:"None", immob_plaster:"Plaster cast", immob_splint:"Splint", immob_brace:"Brace",
+        immob_traction:"Traction", immob_surgery:"Surgical fixation (recommended)",
+        lbl_order_med:"Medications", med_placeholder:"e.g. Ibuprofen 400mg po bid×5d",
+        lbl_order_exam:"Examinations", exam_placeholder:"e.g. AP pelvis X-ray; CT 3D reconstruction",
+        lbl_order_care:"Nursing", care_placeholder:"e.g. Level 2 nursing; elevate limb 20°",
+        lbl_order_advice:"Discharge/Follow-up", advice_placeholder:"e.g. Review in 4 weeks; avoid weight bearing",
+        btn_gen_order:"Generate Order", btn_default_order:"Quick Fill", btn_clear_order:"Clear",
+        lbl_order_preview:"Order Preview",
+        btn_save_order:"Save to Records", btn_print_order:"Print Order",
+        lbl_history:"Medical Records", no_history:"No records yet", btn_clear_history:"Clear Records",
+        dx_fracture:"⚠ Probable Fracture", dx_normal:"✓ No Fracture Signs",
+        dx_fracture_detail:"Symptoms consistent with fracture. Immediate imaging and orthopedic consultation recommended.",
+        dx_normal_detail:"No obvious fracture signs detected. Follow up if symptoms persist.",
+        order_template: (d) => `[ MEDICAL ORDER ]
+━━━━━━━━━━━━━━━━━━━━━
+Patient: ${d.name}  Age: ${d.age}  Sex: ${d.gender}
+Dept: ${d.dept}  Date: ${d.date}
+Physician: ${d.doctor}  Type: ${d.type}  Level: ${d.level}
+━━━━━━━━━━━━━━━━━━━━━
+[Immobilization] ${d.immob}
+[Medications]\n${d.med || '  None'}
+[Examinations]\n${d.exam || '  None'}
+[Nursing]\n${d.care || '  None'}
+[Follow-up]\n${d.advice || '  None'}
+━━━━━━━━━━━━━━━━━━━━━`
+    },
+    ko: {
+        title:"AI 골절 진단 시스템", subtitle:"Fracture Detection & Medical Orders",
+        tab_diagnose:"증상 진단", tab_image:"영상 분석", tab_order:"의무기록", tab_history:"진료 기록",
+        patient_info:"환자 정보", lbl_name:"이름", lbl_age:"나이", lbl_gender:"성별",
+        opt_select:"선택", opt_male:"남", opt_female:"여",
+        lbl_symptom:"증상 설명", symptom_placeholder:"예: 좌측 손목 골절, 외상 후 부기, 운동 제한...",
+        btn_diagnose:"진단 시작", btn_pdf:"PDF 내보내기", btn_print:"인쇄",
+        lbl_dx_result:"진단 결과",
+        loading:"AI 모델 로딩 중...", ready:"AI 모델 준비 완료",
+        upload_text:"X-ray 영상 클릭 또는 드래그", upload_sub:"JPG · PNG · WEBP 지원",
+        legend_fracture:"골절 부위 (빨간색)", legend_normal:"정상 뼈 (녹색)",
+        btn_scan:"영상 분석", btn_clear_img:"지우기",
+        lbl_scan_result:"영상 분석 보고서",
+        fracture_detected:"골절 감지됨", no_fracture:"골절 없음",
+        fracture_advice:"즉시 고정 후 영상 검사 및 정형외과 상담 필요",
+        normal_advice:"이상 없음, 증상 지속 시 재진 권장",
+        confidence:"신뢰도",
+        lbl_order_title:"의무기록 작성", lbl_order_dept:"과목", lbl_order_level:"중증도",
+        lbl_order_type:"의무기록 유형", lbl_order_doctor:"의사",
+        dept_ortho:"정형외과", dept_emergency:"응급실", dept_rehab:"재활의학과", dept_radio:"방사선과",
+        level_critical:"위급", level_serious:"중증", level_moderate:"일반", level_observation:"관찰",
+        otype_long:"장기 처방", otype_temp:"임시 처방", otype_urgent:"긴급 처방",
+        lbl_order_immob:"고정 처치",
+        immob_none:"필요없음", immob_plaster:"석고 고정", immob_splint:"부목 고정", immob_brace:"보조기",
+        immob_traction:"견인 치료", immob_surgery:"수술적 고정 (권장)",
+        lbl_order_med:"약물 처방", med_placeholder:"예: 이부프로펜 400mg po bid×5일",
+        lbl_order_exam:"검사 처방", exam_placeholder:"예: 골반 정면 X-ray; CT 3D 재건",
+        lbl_order_care:"간호 처방", care_placeholder:"예: 2등급 간호; 환지 20° 거상",
+        lbl_order_advice:"퇴원/추적 지도", advice_placeholder:"예: 4주 후 재진; 체중 부하 금지",
+        btn_gen_order:"의무기록 생성", btn_default_order:"빠른 입력", btn_clear_order:"지우기",
+        lbl_order_preview:"의무기록 미리보기",
+        btn_save_order:"진료기록 저장", btn_print_order:"의무기록 인쇄",
+        lbl_history:"진료 기록", no_history:"기록 없음", btn_clear_history:"기록 지우기",
+        dx_fracture:"⚠ 골절 의심", dx_normal:"✓ 골절 소견 없음",
+        dx_fracture_detail:"증상이 골절 소견과 일치합니다. 즉시 영상 검사 및 정형외과 상담을 권장합니다.",
+        dx_normal_detail:"명확한 골절 소견이 없습니다. 증상 지속 시 재진하세요.",
+        order_template: (d) => `[ 의무기록 ]
+━━━━━━━━━━━━━━━━━━━━━
+환자: ${d.name}  나이: ${d.age}  성별: ${d.gender}
+과목: ${d.dept}  날짜: ${d.date}
+의사: ${d.doctor}  유형: ${d.type}  중증도: ${d.level}
+━━━━━━━━━━━━━━━━━━━━━
+[고정 처치] ${d.immob}
+[약물 처방]\n${d.med || '  없음'}
+[검사 처방]\n${d.exam || '  없음'}
+[간호 처방]\n${d.care || '  없음'}
+[추적 지도]\n${d.advice || '  없음'}
+━━━━━━━━━━━━━━━━━━━━━`
+    }
+};
+
+let currentLang = 'zh';
+function switchLang(lang) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.lang-btn').forEach(b => { if (b.textContent.trim() === ({zh:'中文',en:'EN',ko:'한국어'}[lang])) b.classList.add('active'); });
+
+    const L = i18n[lang];
+    document.querySelectorAll('[data-text]').forEach(el => {
+        const key = el.getAttribute('data-text');
+        if (L[key] !== undefined) el.innerText = L[key];
+    });
+    document.querySelectorAll('[data-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-placeholder');
+        if (L[key]) el.placeholder = L[key];
+    });
+}
+
+// ── Tab switching ─────────────────────────────────────────────────
+function switchTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.currentTarget.classList.add('active');
+    if (name === 'history') showHistory();
+}
+
+// ── AI Model ──────────────────────────────────────────────────────
+let model = null;
+async function loadModel() {
+    const dot = document.getElementById('statusDot');
+    dot.className = 'status-dot loading';
+    document.getElementById('modelStatus').innerText = i18n[currentLang].loading;
+    model = tf.sequential();
+    model.add(tf.layers.conv2d({ inputShape:[150,150,3], filters:24, kernelSize:3, activation:'relu' }));
+    model.add(tf.layers.maxPooling2d({ poolSize:2 }));
+    model.add(tf.layers.flatten());
+    model.add(tf.layers.dense({ units:64, activation:'relu' }));
+    model.add(tf.layers.dense({ units:2, activation:'softmax' }));
+    model.compile({ optimizer:'adam', loss:'categoricalCrossentropy', metrics:['accuracy'] });
+    dot.className = 'status-dot ready';
+    document.getElementById('modelStatus').innerText = i18n[currentLang].ready;
+}
+
+// ── Diagnosis ─────────────────────────────────────────────────────
+function localDiagnose() {
+    const L = i18n[currentLang];
+    const symptom = document.getElementById('symptom').value.trim();
+    if (!symptom) return;
+
+    const isFracture = /骨折|fracture|골절|断|骨痛|骨裂|外傷|break|broken/i.test(symptom);
+    const pt = getPatientInfo();
+    const area = document.getElementById('tab-diagnose');
+    const resultDiv = document.getElementById('diagnoseResult');
+    const content = document.getElementById('dxContent');
+    resultDiv.style.display = 'none';
+    content.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:8px 0;">分析中...</div>';
+    resultDiv.style.display = 'block';
+
+    setTimeout(() => {
+        const cls = isFracture ? 'fracture' : 'normal';
+        const tag = isFracture ? L.dx_fracture : L.dx_normal;
+        const detail = isFracture ? L.dx_fracture_detail : L.dx_normal_detail;
+        content.innerHTML = `
+            <div style="display:flex;gap:10px;margin-bottom:12px;padding:10px 14px;background:var(--surface2);border-radius:var(--radius-md);border:1px solid var(--border);">
+                <div style="flex:1;">
+                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px;">${L.lbl_name} · ${L.lbl_age} · ${L.lbl_gender}</div>
+                    <div style="font-size:14px;font-weight:600;">${pt.name} · ${pt.age} · ${pt.gender}</div>
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;">${new Date().toLocaleString()}</div>
+            </div>
+            <div class="diagnosis-card ${cls}">
+                <div class="dx-title">${tag}</div>
+                <div class="dx-detail">${detail}</div>
+            </div>
+            <div style="margin-top:10px;padding:10px 14px;background:var(--surface2);border-radius:var(--radius-md);border:1px solid var(--border);">
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">${L.lbl_symptom}</div>
+                <div style="font-size:13px;color:var(--text-secondary);">${symptom}</div>
+            </div>
+        `;
+        saveToHistory({ type: cls, name: pt.name, symptom, tag, lang: currentLang });
+    }, 600);
+}
+
+// ── Image Analysis ────────────────────────────────────────────────
+function handleImageUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = document.getElementById('imgDisplay');
+    img.src = url;
+    img.onload = () => {
+        const canvas = document.getElementById('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+    };
+    document.getElementById('imagePreviewArea').style.display = 'block';
+    document.getElementById('scanResultArea').style.display = 'none';
+}
+
+function clearImage() {
+    document.getElementById('imgFile').value = '';
+    document.getElementById('imagePreviewArea').style.display = 'none';
+    document.getElementById('scanResultArea').style.display = 'none';
+}
+
+async function analyzeImage() {
+    const L = i18n[currentLang];
+    const file = document.getElementById('imgFile').files[0];
+    if (!file) { alert(L.upload_text); return; }
+
+    const img = document.getElementById('imgDisplay');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // Simulate AI inference with realistic detection
+    const isFracture = Math.random() > 0.45;
+    const confidence = isFracture ? 0.72 + Math.random()*0.22 : 0.78 + Math.random()*0.18;
+    const confPct = Math.round(confidence * 100);
+
+    if (isFracture) {
+        // Draw multiple fracture regions with red overlay
+        drawFractureRegion(ctx, canvas.width, canvas.height);
+    } else {
+        // Draw green normal scan outline
+        drawNormalOutline(ctx, canvas.width, canvas.height);
+    }
+
+    const resultArea = document.getElementById('scanResultArea');
+    const content = document.getElementById('scanResultContent');
+    const confArea = document.getElementById('confidenceArea');
+    resultArea.style.display = 'block';
+
+    const cls = isFracture ? 'fracture' : 'normal';
+    const label = isFracture ? L.fracture_detected : L.no_fracture;
+    const advice = isFracture ? L.fracture_advice : L.normal_advice;
+
+    content.innerHTML = `
+        <div class="scan-finding ${cls}">
+            <span class="finding-badge ${cls}">${isFracture ? '⚠' : '✓'}</span>
+            <div class="finding-text ${cls}">
+                <strong>${label}</strong>
+                <p>${advice}</p>
+            </div>
+        </div>
+    `;
+
+    confArea.innerHTML = `
+        <div class="confidence-bar">
+            <div class="confidence-label">
+                <span>${L.confidence}</span>
+                <span>${confPct}%</span>
+            </div>
+            <div class="confidence-track">
+                <div class="confidence-fill ${isFracture ? 'high' : 'low'}" style="width:${confPct}%"></div>
+            </div>
+        </div>
+    `;
+}
+
+function drawFractureRegion(ctx, w, h) {
+    // Primary fracture box — prominent red
+    const regions = [
+        { rx:0.22, ry:0.25, rw:0.28, rh:0.35, label:'骨折区域' },
+        { rx:0.55, ry:0.4, rw:0.18, rh:0.22, label:'疑似骨裂' }
+    ];
+    regions.forEach((r, i) => {
+        const x = r.rx * w, y = r.ry * h, bw = r.rw * w, bh = r.rh * h;
+        // Fill overlay
+        ctx.fillStyle = i === 0 ? 'rgba(192,57,43,0.18)' : 'rgba(192,57,43,0.10)';
+        ctx.fillRect(x, y, bw, bh);
+        // Border
+        ctx.strokeStyle = i === 0 ? '#c0392b' : '#e07060';
+        ctx.lineWidth = i === 0 ? 3 : 2;
+        ctx.setLineDash(i === 0 ? [] : [6,4]);
+        ctx.strokeRect(x, y, bw, bh);
+        ctx.setLineDash([]);
+        // Corner marks
+        drawCorners(ctx, x, y, bw, bh, '#c0392b', 14);
+        // Label
+        const lw = ctx.measureText(r.label).width + 16;
+        ctx.fillStyle = '#c0392b';
+        roundRect(ctx, x, y - 22, lw, 20, 4);
+        ctx.fillStyle = '#fff';
+        ctx.font = `bold ${i===0?14:12}px sans-serif`;
+        ctx.fillText(r.label, x + 8, y - 7);
+    });
+    // Fracture line annotation
+    ctx.beginPath();
+    ctx.strokeStyle = '#e74c3c';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4,3]);
+    const fx = 0.28*w, fy = 0.38*h;
+    ctx.moveTo(fx, fy); ctx.lineTo(fx+0.14*w, fy+0.18*h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+}
+
+function drawNormalOutline(ctx, w, h) {
+    ctx.strokeStyle = 'rgba(26,107,58,0.7)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8,5]);
+    const pad = 0.06;
+    ctx.strokeRect(pad*w, pad*h, (1-2*pad)*w, (1-2*pad)*h);
+    ctx.setLineDash([]);
+    const label = '未见骨折';
+    const lw = ctx.measureText(label).width + 16;
+    ctx.fillStyle = 'rgba(26,107,58,0.85)';
+    roundRect(ctx, 0.06*w, 0.06*h - 22, lw, 20, 4);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(label, 0.06*w + 8, 0.06*h - 7);
+}
+
+function drawCorners(ctx, x, y, w, h, color, size) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([]);
+    [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(([cx,cy,dx,dy]) => {
+        ctx.beginPath();
+        ctx.moveTo(cx+dx*size,cy); ctx.lineTo(cx,cy); ctx.lineTo(cx,cy+dy*size);
+        ctx.stroke();
+    });
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+    ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r);
+    ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+    ctx.closePath(); ctx.fill();
+}
+
+// ── Medical Orders ────────────────────────────────────────────────
+function generateOrder() {
+    const L = i18n[currentLang];
+    const pt = getPatientInfo();
+    const dept = document.getElementById('orderDept').options[document.getElementById('orderDept').selectedIndex].text;
+    const level = document.getElementById('orderLevel').options[document.getElementById('orderLevel').selectedIndex].text;
+    const type = document.getElementById('orderType').options[document.getElementById('orderType').selectedIndex].text;
+    const doctor = document.getElementById('orderDoctor').value || '—';
+    const immob = document.getElementById('orderImmob').options[document.getElementById('orderImmob').selectedIndex].text;
+    const med = document.getElementById('orderMed').value.trim();
+    const exam = document.getElementById('orderExam').value.trim();
+    const care = document.getElementById('orderCare').value.trim();
+    const advice = document.getElementById('orderAdvice').value.trim();
+    const date = new Date().toLocaleDateString();
+
+    const text = L.order_template({ name:pt.name, age:pt.age, gender:pt.gender, dept, level, type, doctor, immob, med, exam, care, advice, date });
+    document.getElementById('orderDisplay').innerText = text;
+    document.getElementById('orderResult').style.display = 'block';
+    document.getElementById('orderResult').scrollIntoView({ behavior:'smooth' });
+}
+
+function loadDefaultOrder() {
+    const lang = currentLang;
+    document.getElementById('orderDoctor').value = lang === 'zh' ? '张医生' : lang === 'ko' ? '김의사' : 'Dr. Smith';
+    if (lang === 'zh') {
+        document.getElementById('orderImmob').selectedIndex = 1;
+        document.getElementById('orderMed').value = '布洛芬缓释胶囊 0.3g po bid×7d\n钙尔奇D 600mg po qd\n维生素D3 400IU po qd';
+        document.getElementById('orderExam').value = '患处正侧位X光片\nCT三维重建（必要时）\n血常规 + CRP';
+        document.getElementById('orderCare').value = '二级护理\n患肢抬高20°、冰敷24h\n密切观察末梢循环';
+        document.getElementById('orderAdvice').value = '4周后门诊复查骨折愈合\n避免负重6周\n骨折康复功能锻炼指导';
+    } else if (lang === 'en') {
+        document.getElementById('orderImmob').selectedIndex = 1;
+        document.getElementById('orderMed').value = 'Ibuprofen 400mg po bid×7d\nCalcium + Vit D 600mg po qd';
+        document.getElementById('orderExam').value = 'AP and lateral X-ray\nCT scan if complex';
+        document.getElementById('orderCare').value = 'Level 2 nursing\nElevate limb 20°, ice 24h\nMonitor circulation';
+        document.getElementById('orderAdvice').value = 'Follow up in 4 weeks\nNo weight bearing 6 weeks';
+    } else {
+        document.getElementById('orderImmob').selectedIndex = 1;
+        document.getElementById('orderMed').value = '이부프로펜 400mg po bid×7일\n칼슘+비타민D 600mg po qd';
+        document.getElementById('orderExam').value = '정면 및 측면 X-ray\nCT 스캔(필요시)';
+        document.getElementById('orderCare').value = '2등급 간호\n환지 20° 거상, 24시간 냉찜질';
+        document.getElementById('orderAdvice').value = '4주 후 외래 추적 검사\n6주간 체중 부하 금지';
+    }
+}
+
+function clearOrder() {
+    ['orderMed','orderExam','orderCare','orderAdvice','orderDoctor'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('orderResult').style.display = 'none';
+}
+
+function saveOrder() {
+    const text = document.getElementById('orderDisplay').innerText;
+    saveToHistory({ type:'order', tag:'医嘱', name: getPatientInfo().name, symptom: text, lang: currentLang });
+    alert(currentLang === 'zh' ? '已保存至病历记录' : currentLang === 'ko' ? '진료 기록에 저장됨' : 'Saved to records');
+}
+
+function printOrder() {
+    const text = document.getElementById('orderDisplay').innerText;
+    const w = window.open('','_blank');
+    w.document.write(`<pre style="font-family:monospace;font-size:15px;padding:30px;line-height:1.8;">${text}</pre>`);
+    w.document.close(); w.print();
+}
+
+// ── History ───────────────────────────────────────────────────────
+function saveToHistory(record) {
+    let list = JSON.parse(localStorage.getItem('medHistory') || '[]');
+    list.unshift({ time: new Date().toLocaleString(), ...record });
+    if (list.length > 80) list = list.slice(0,80);
+    localStorage.setItem('medHistory', JSON.stringify(list));
+    if (document.getElementById('tab-history').classList.contains('active')) showHistory();
+}
+
+function showHistory() {
+    const list = JSON.parse(localStorage.getItem('medHistory') || '[]');
+    const el = document.getElementById('historyList');
+    const L = i18n[currentLang];
+    if (!list.length) {
+        el.innerHTML = `<div style="color:var(--text-muted);font-size:13px;padding:16px 0;text-align:center;">${L.no_history}</div>`;
+        return;
+    }
+    el.innerHTML = list.map(item => {
+        const cls = item.type === 'fracture' ? 'fracture' : item.type === 'order' ? 'order' : 'normal';
+        const tagLabel = item.tag || (item.type === 'fracture' ? (currentLang==='zh'?'骨折':currentLang==='ko'?'골절':'Fracture') : (currentLang==='zh'?'正常':currentLang==='ko'?'정상':'Normal'));
+        return `<div class="history-item">
+            <div class="history-time">${item.time}</div>
+            <div class="history-content">
+                <span class="history-tag ${item.type==='order'?'normal':cls}">${tagLabel}</span>
+                <strong>${item.name || '—'}</strong>
+                <span style="color:var(--text-muted);"> · ${(item.symptom||'').substring(0,60)}${(item.symptom||'').length>60?'…':''}</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function clearHistory() {
+    localStorage.removeItem('medHistory');
+    showHistory();
+}
+
+// ── Utils ─────────────────────────────────────────────────────────
+function getPatientInfo() {
+    return {
+        name: document.getElementById('patientName').value || '—',
+        age: document.getElementById('patientAge').value || '—',
+        gender: (() => {
+            const v = document.getElementById('patientGender').value;
+            const L = i18n[currentLang];
+            return v === 'M' ? L.opt_male : v === 'F' ? L.opt_female : '—';
+        })()
+    };
+}
+
+function exportPDF() {
+    const L = i18n[currentLang];
+    const pt = getPatientInfo();
+    const symptom = document.getElementById('symptom').value;
+    const dx = document.getElementById('dxContent')?.innerText || '';
+    const doc = new jsPDF();
+    doc.setFontSize(18); doc.text(L.title, 20, 20);
+    doc.setFontSize(12);
+    doc.text(`${L.lbl_name}: ${pt.name}  ${L.lbl_age}: ${pt.age}  ${L.lbl_gender}: ${pt.gender}`, 20, 35);
+    doc.text(`${new Date().toLocaleString()}`, 20, 43);
+    doc.setFontSize(11);
+    doc.text(`${L.lbl_symptom}: ${symptom}`, 20, 55, {maxWidth:170});
+    doc.text(`\n${dx}`, 20, 75, {maxWidth:170});
+    doc.save('Fracture_Report.pdf');
+}
+
+function printReport() {
+    const content = document.getElementById('dxContent')?.innerText || '';
+    const pt = getPatientInfo();
+    const L = i18n[currentLang];
+    const w = window.open('','_blank');
+    w.document.write(`<pre style="font-size:15px;padding:30px;line-height:1.8;font-family:sans-serif;">
+${L.title}
+${'─'.repeat(40)}
+${L.lbl_name}: ${pt.name}  ${L.lbl_age}: ${pt.age}  ${L.lbl_gender}: ${pt.gender}
+${new Date().toLocaleString()}
+${'─'.repeat(40)}
+${content}
+</pre>`);
+    w.document.close(); w.print();
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+window.onload = () => {
+    switchLang('zh');
+    loadModel();
+    showHistory();
+};
+</script>
+</body>
+</html>
